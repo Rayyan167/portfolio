@@ -38,7 +38,7 @@
     },
     { rootMargin: "-45% 0px -50% 0px" }
   );
-  ["work", "principles", "about", "contact"].forEach((id) => { const el = document.getElementById(id); if (el) spy.observe(el); });
+  ["work", "systems", "principles", "about", "contact"].forEach((id) => { const el = document.getElementById(id); if (el) spy.observe(el); });
 
   /* ---------- Mobile menu ---------- */
   const menuBtn = $(".menu-btn");
@@ -56,57 +56,13 @@
   );
   const observeReveals = () => $$(".reveal:not(.visible)").forEach((el) => revealer.observe(el));
 
-  /* ---------- Count-up numbers ---------- */
-  const countUp = (el) => {
-    const target = Number(el.dataset.count);
-    if (reduceMotion) { el.textContent = target; return; }
-    const start = performance.now();
-    const dur = 1400;
-    const tick = (now) => {
-      const t = Math.min(1, (now - start) / dur);
-      el.textContent = Math.round(target * (1 - Math.pow(1 - t, 3)));
-      if (t < 1) requestAnimationFrame(tick);
-    };
-    requestAnimationFrame(tick);
-  };
-  const counter = new IntersectionObserver(
-    (entries) => entries.forEach((e) => { if (e.isIntersecting) { countUp(e.target); counter.unobserve(e.target); } }),
-    { threshold: 0.6 }
-  );
-  $$("[data-count]").forEach((el) => counter.observe(el));
-
   /* ---------- Live clock (Karachi) ---------- */
-  const clock = $("#clock");
   const fmt = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Karachi" });
-  const tickClock = () => (clock.textContent = fmt.format(new Date()));
+  const tickClock = () => { const t = fmt.format(new Date()); $$(".clock").forEach((c) => (c.textContent = t)); };
   tickClock();
   setInterval(tickClock, 15000);
   $("#year").textContent = new Date().getFullYear();
 
-  /* ---------- Stack marquee ---------- */
-  const STACK = [
-    { n: "01", title: "Backend and APIs", sub: "Where most of my work lives", dur: 46, items: [
-      ["Python", "python"], ["Django", "django"], ["C#", "csharp"], [".NET / ASP.NET Core", "dotnet"], ["Swagger / OpenAPI", "swagger"],
-      ["JWT", "jwt"], ["Pydantic", "pydantic"], ["Node.js", "nodejs"], ["Java", "java"] ] },
-    { n: "02", title: "Data and AI", sub: "Storage, retrieval and models", dur: 40, rev: true, items: [
-      ["PostgreSQL", "postgresql"], ["pgvector", "postgresql"], ["Google Gemini", "gemini"], ["n8n", "n8n"], ["MySQL", "mysql"],
-      ["SQLite", "sqlite"], ["NumPy", "numpy"], ["Google Cloud", "googlecloud"] ] },
-    { n: "03", title: "Frontend and tooling", sub: "Interfaces, tests and shipping", dur: 50, items: [
-      ["React", "react"], ["TypeScript", "typescript"], ["JavaScript", "javascript"], ["Tailwind CSS", "tailwind"], ["Bootstrap", "bootstrap"],
-      ["Vite", "vite"], ["HTML5", "html5"], ["CSS3", "css3"], ["pytest", "pytest"], ["Vitest", "vitest"], ["Git", "git"], ["GitHub", "github"], ["VS Code", "vscode"] ] },
-  ];
-  const stackRoot = $("#stack-rows");
-  if (stackRoot) {
-    stackRoot.innerHTML = STACK.map((row) => {
-      const chips = row.items.map(([label, icon]) =>
-        `<span class="chip-tool"><img src="assets/icons/${icon}.svg" alt="" width="22" height="22" loading="lazy" />${label}</span>`).join("");
-      return `<div class="stack-row reveal">
-        <div class="stack-meta"><span class="n">${row.n}</span><div><h3>${row.title}</h3><p>${row.sub} · ${row.items.length} tools</p></div></div>
-        <div class="marquee${row.rev ? " rev" : ""}" style="--dur:${row.dur}s" aria-label="${row.title}: ${row.items.map((i) => i[0]).join(", ")}">
-          <div class="marquee-track" aria-hidden="true">${chips}${chips}</div>
-        </div></div>`;
-    }).join("");
-  }
   observeReveals();
 
   /* ---------- Hero terminal: replay of real test runs ---------- */
@@ -220,15 +176,6 @@
   );
   ["p-docchat", "p-resume"].forEach((id) => { const el = document.getElementById(id); if (el) demos.observe(el); });
 
-  /* ---------- Card spotlight follows the cursor ---------- */
-  $$(".card").forEach((card) => {
-    card.addEventListener("pointermove", (e) => {
-      const r = card.getBoundingClientRect();
-      card.style.setProperty("--mx", `${e.clientX - r.left}px`);
-      card.style.setProperty("--my", `${e.clientY - r.top}px`);
-    });
-  });
-
   /* ---------- Toast + copy email ---------- */
   const toast = $("#toast");
   let toastTimer;
@@ -247,6 +194,7 @@
 
   /* ---------- Command palette (Ctrl/Cmd + K) ---------- */
   const go = (hash) => () => { closeCmdk(); document.querySelector(hash)?.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" }); };
+  const sys = (key) => () => { window.showSystem?.(key); go("#systems")(); };
   const open = (url) => () => { closeCmdk(); window.open(url, "_blank", "noopener"); };
   const COMMANDS = [
     { group: "Projects", label: "Document Intelligence Chat", hint: "RAG · React", run: go("#p-docchat") },
@@ -255,7 +203,10 @@
     { group: "Projects", label: "Remote Job Radar", hint: "n8n · Django", run: go("#p-radar") },
     { group: "Projects", label: "Job Application Tracker", hint: "GitHub", run: open("https://github.com/Rayyan167/job-application-tracker") },
     { group: "Projects", label: "GitHub Repository Health Analyzer", hint: "GitHub", run: open("https://github.com/Rayyan167/Github-Repo-Analyzer") },
-    { group: "Sections", label: "Stack", run: go("#stack") },
+    { group: "Systems", label: "Inventory: stock-out without overselling", hint: "blueprint", run: sys("inventory") },
+    { group: "Systems", label: "Document chat: cited answers", hint: "blueprint", run: sys("docchat") },
+    { group: "Systems", label: "Resume scoring: a score you can trace", hint: "blueprint", run: sys("resume") },
+    { group: "Systems", label: "Job radar: three boards, one list", hint: "blueprint", run: sys("radar") },
     { group: "Sections", label: "Selected work", run: go("#work") },
     { group: "Sections", label: "Approach", run: go("#principles") },
     { group: "Sections", label: "About", run: go("#about") },
@@ -270,7 +221,7 @@
   let filtered = COMMANDS;
   let sel = 0;
   let lastFocus = null;
-  const ICON = { Projects: "#i-hash", Sections: "#i-arrow", Links: "#i-arrow" };
+  const ICON = { Projects: "#i-hash", Systems: "#i-flow", Sections: "#i-arrow", Links: "#i-arrow" };
   const render = () => {
     const term = q.value.trim().toLowerCase();
     filtered = COMMANDS.filter((c) => `${c.label} ${c.hint || ""} ${c.group}`.toLowerCase().includes(term));
