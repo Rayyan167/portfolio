@@ -213,7 +213,7 @@
     { group: "Sections", label: "Contact", run: go("#contact") },
     { group: "Links", label: "Copy email address", hint: EMAIL, run: () => { closeCmdk(); copyEmail(); } },
     { group: "Links", label: "GitHub profile", hint: "Rayyan167", run: open("https://github.com/Rayyan167") },
-    { group: "Links", label: "LinkedIn", run: open("https://www.linkedin.com/in/rayyan-ahmad-6b349321b") },
+    { group: "Links", label: "LinkedIn", run: open("https://www.linkedin.com/in/rayyan-ahmad-dev") },
   ];
   const cmdk = $("#cmdk");
   const q = $("#cmdk-q");
